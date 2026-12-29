@@ -8,7 +8,12 @@
 function utoa(str: string): string {
   const encoder = new TextEncoder();
   const bytes = encoder.encode(str);
-  const binary = String.fromCharCode(...bytes);
+  // Limit the arguments to fromCharCode, then apply base64 padding only once.
+  const chunkSize = 0x8000;
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
   return btoa(binary);
 }
 
